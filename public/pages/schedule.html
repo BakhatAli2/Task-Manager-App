@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow Pro | Modern Schedule Board</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f5f9;
+    }
+    .sidebar {
+      background-color: #090d1a;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+    .board-card {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .board-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 25px -5px rgba(0, 0, 0, 0.05);
+    }
+  </style>
+</head>
+<body class="flex overflow-hidden h-screen text-slate-800">
+
+  <aside class="w-72 h-full sidebar text-white flex flex-col justify-between p-6 flex-shrink-0 shadow-xl">
+    <div>
+      <div class="flex items-center gap-3 mb-10 px-2">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/30">
+          <i class="fas fa-cubes text-sm"></i>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">
+          TaskFlow <span class="text-blue-500">Pro</span>
+        </h1>
+      </div>
+
+      <nav class="space-y-1.5">
+        <a href="dashboard.html" class="flex items-center gap-4 px-4 py-3.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all text-sm font-medium">
+          <i class="fas fa-chart-pie w-5 text-center text-base"></i>
+          Overview
+        </a>
+        <a href="schedule.html" class="flex items-center gap-4 px-4 py-3.5 rounded-xl bg-blue-600 text-white font-bold text-sm shadow-lg shadow-blue-600/20">
+          <i class="fas fa-calendar-alt w-5 text-center text-base"></i>
+          My Schedule
+        </a>
+        <a href="analytics.html" class="flex items-center gap-4 px-4 py-3.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all text-sm font-medium">
+          <i class="fas fa-sliders-h w-5 text-center text-base"></i>
+          Analytics
+        </a>
+      </nav>
+    </div>
+
+    <div class="space-y-4">
+      <div class="p-4 bg-white/[0.03] border border-white/5 rounded-2xl flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center text-xs font-bold text-white uppercase" id="userInitial">
+          B
+        </div>
+        <div class="overflow-hidden">
+          <p class="text-[10px] text-slate-500 font-medium">Enterprise User</p>
+          <p class="text-xs font-bold truncate text-slate-200" id="userName">Bakhat</p>
+        </div>
+      </div>
+      <button onclick="logout()" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold text-xs tracking-wider uppercase border border-red-500/10 transition-all">
+        <i class="fas fa-power-off text-xs"></i>
+        Logout Session
+      </button>
+    </div>
+  </aside>
+
+  <main class="flex-1 h-full overflow-y-auto custom-scroll p-8 lg:p-10">
+    
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-8">
+      <div>
+        <p class="text-xs text-blue-600 font-bold uppercase tracking-widest mb-1">Timeline & Roadmap</p>
+        <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+          Workspace Engine <span class="text-sm font-medium text-slate-400" id="currentDate"></span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+      <div class="bg-white rounded-[1.5rem] p-6 shadow-sm border border-slate-100 flex items-center gap-5">
+        <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 text-lg">
+          <i class="fas fa-layer-group"></i>
+        </div>
+        <div>
+          <p class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Active Pool</p>
+          <h2 class="text-3xl font-extrabold text-slate-800 mt-0.5" id="totalPoolCount">0</h2>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[1.5rem] p-6 shadow-sm border border-slate-100 border-l-[6px] border-l-amber-400 flex items-center gap-5">
+        <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 text-lg">
+          <i class="fas fa-hourglass-half"></i>
+        </div>
+        <div>
+          <p class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">In Progress</p>
+          <h2 class="text-3xl font-extrabold text-slate-800 mt-0.5" id="inProgressCount">0</h2>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[1.5rem] p-6 shadow-sm border border-slate-100 border-l-[6px] border-l-emerald-400 flex items-center gap-5">
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-500 text-lg">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="flex-1">
+          <p class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Efficiency</p>
+          <div class="flex items-center justify-between mt-0.5">
+            <h2 class="text-3xl font-extrabold text-slate-800" id="efficiencyPercent">0%</h2>
+            <div class="w-20 bg-slate-100 h-2 rounded-full overflow-hidden">
+              <div id="efficiencyBar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+      
+      <div class="bg-slate-100/60 rounded-3xl p-6 border border-slate-200/50">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5">
+            <div class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></div>
+            <h2 class="text-lg font-bold text-slate-900">Today's Focus</h2>
+          </div>
+          <span class="bg-blue-100 text-blue-700 font-bold text-xs px-2.5 py-1 rounded-lg" id="todayCountBadge">0 Tasks</span>
+        </div>
+
+        <div id="todayTasksColumn" class="space-y-4"></div>
+      </div>
+
+      <div class="bg-slate-100/60 rounded-3xl p-6 border border-slate-200/50">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5">
+            <div class="w-2 h-2 rounded-full bg-slate-400"></div>
+            <h2 class="text-lg font-bold text-slate-900">Coming Up Next</h2>
+          </div>
+          <span class="bg-slate-200 text-slate-700 font-bold text-xs px-2.5 py-1 rounded-lg" id="upcomingCountBadge">0 Tasks</span>
+        </div>
+
+        <div id="upcomingTasksColumn" class="space-y-4"></div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    if (!localStorage.getItem('isLoggedIn')) {
+      window.location.href = '/';
+    }
+
+    const currentUser = JSON.parse(localStorage.getItem('currentUser')) || { name: 'Bakhat' };
+    const activeUserEmail = localStorage.getItem('userEmail');
+
+    document.getElementById('userName').innerText = currentUser.name || 'User';
+    document.getElementById('userInitial').innerText = (currentUser.name || 'B').charAt(0).toUpperCase();
+    document.getElementById('currentDate').innerText = `•   ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' })}`;
+
+    let allTasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    let tasks = allTasks.filter(t => t.userEmail === activeUserEmail);
+
+    let notifiedTasks = [];
+
+    // App Initialization
+    renderBoardLayout();
+    initNotificationSystem();
+
+    function renderBoardLayout() {
+      const todayColumn = document.getElementById('todayTasksColumn');
+      const upcomingColumn = document.getElementById('upcomingTasksColumn');
+
+      todayColumn.innerHTML = '';
+      upcomingColumn.innerHTML = '';
+
+      const todayString = new Date().toISOString().split('T')[0];
+
+      let totalCount = tasks.length;
+      let todayTotal = 0;
+      let todayCompleted = 0;
+      let upcomingTotal = 0;
+
+      if (totalCount === 0) {
+        const structuralFallback = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-200 text-slate-400 font-medium text-sm">
+            <i class="fas fa-folder-open text-2xl mb-2 text-slate-300 block"></i>
+            Database clear. No scheduled processes.
+          </div>`;
+        todayColumn.innerHTML = structuralFallback;
+        upcomingColumn.innerHTML = structuralFallback;
+        updateDynamicMetrics(0, 0, 0);
+        return;
+      }
+
+      // =========================================================================
+      // 🎯 FIXED ENGINE: SORTS BY PRIORITY WEIGHTS (HIGH -> MEDIUM -> LOW) FIRST,
+      // THEN CHRONOLOGICALLY BY DEADLINE IF WEIGHTS MATCH
+      // =========================================================================
+      const priorityWeights = { 'high': 3, 'medium': 2, 'low': 1 };
+      tasks.sort((a, b) => {
+        const weightA = priorityWeights[String(a.priority).toLowerCase()] || 2;
+        const weightB = priorityWeights[String(b.priority).toLowerCase()] || 2;
+        
+        if (weightA !== weightB) {
+          return weightB - weightA; // Higher weight stays on top
+        }
+        return new Date(a.deadline) - new Date(b.deadline); // Equal priority sorts by timeline
+      });
+      // =========================================================================
+
+      tasks.forEach(task => {
+        if (!task.deadline) return;
+
+        const taskDate = task.deadline.split('T')[0];
+        const formattedDate = new Date(task.deadline);
+        const timeString = formattedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        let priorityBadge = "bg-slate-100 text-slate-600";
+        if(task.priority?.toLowerCase() === 'high') priorityBadge = "bg-rose-50 text-rose-600 border border-rose-100";
+        if(task.priority?.toLowerCase() === 'medium') priorityBadge = "bg-amber-50 text-amber-600 border border-amber-100";
+        if(task.priority?.toLowerCase() === 'low') priorityBadge = "bg-blue-50 text-blue-600 border border-blue-100";
+
+        const functionalCard = `
+          <div class="board-card bg-white rounded-2xl p-5 border border-slate-200/70 shadow-sm flex flex-col justify-between relative ${task.completed ? 'opacity-60 bg-slate-50/50' : ''}">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-md uppercase tracking-wider ${priorityBadge}">
+                  ${task.priority || 'Medium'}
+                </span>
+                <div class="flex items-center gap-1.5 text-slate-400">
+                  <div class="flex items-center gap-1 text-[10px] font-bold ${task.completed ? 'text-emerald-600' : 'text-amber-500'}">
+                    <span>${task.completed ? 'DONE' : 'PENDING'}</span>
+                    <div class="w-1.5 h-1.5 rounded-full ${task.completed ? 'bg-emerald-500' : 'bg-amber-500'}"></div>
+                  </div>
+                </div>
+              </div>
+
+              <h3 class="text-base font-bold text-slate-800 tracking-tight ${task.completed ? 'line-through text-slate-400 font-medium' : ''}">
+                ${task.title}
+              </h3>
+              <p class="text-xs text-slate-400 mt-1 line-clamp-2 font-medium mb-4">
+                ${task.description || 'No additional architectural scope detailed.'}
+              </p>
+            </div>
+
+            <div class="border-t border-slate-100 pt-3 flex items-center justify-between">
+              <div class="flex items-center gap-1.5 text-slate-400 text-xs font-semibold">
+                <i class="far fa-clock text-slate-400 text-sm"></i>
+                <span class="text-slate-500">${timeString}</span>
+              </div>
+              <div class="flex items-center gap-1 text-slate-300">
+                <button class="hover:text-blue-500 text-xs p-1 transition-colors"><i class="fas fa-pencil-alt"></i></button>
+                <button class="hover:text-red-500 text-xs p-1 transition-colors"><i class="fas fa-trash-alt"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (taskDate === todayString) {
+          todayColumn.innerHTML += functionalCard;
+          todayTotal++;
+          if (task.completed) todayCompleted++;
+        } else {
+          upcomingColumn.innerHTML += functionalCard;
+          upcomingTotal++;
+        }
+      });
+
+      if(todayColumn.innerHTML === '') {
+        todayColumn.innerHTML = `<div class="text-xs font-medium text-slate-400 bg-white border border-dashed border-slate-200 p-6 rounded-2xl text-center">No structural focus allocated for today.</div>`;
+      }
+      if(upcomingColumn.innerHTML === '') {
+        upcomingColumn.innerHTML = `<div class="text-xs font-medium text-slate-400 bg-white border border-dashed border-slate-200 p-6 rounded-2xl text-center">No elements waiting inside upcoming pipelines.</div>`;
+      }
+
+      const inProgressCalculated = todayTotal - todayCompleted;
+      const efficiencyCalculated = todayTotal > 0 ? Math.round((todayCompleted / todayTotal) * 100) : 0;
+
+      updateDynamicMetrics(totalCount, inProgressCalculated, efficiencyCalculated);
+      
+      document.getElementById('todayCountBadge').innerText = `${todayTotal} Tasks`;
+      document.getElementById('upcomingCountBadge').innerText = `${upcomingTotal} Tasks`;
+    }
+
+    function updateDynamicMetrics(pool, progress, efficiency) {
+      document.getElementById('totalPoolCount').innerText = pool;
+      document.getElementById('inProgressCount').innerText = progress >= 0 ? progress : 0;
+      document.getElementById('efficiencyPercent').innerText = `${efficiency}%`;
+      document.getElementById('efficiencyBar').style.width = `${efficiency}%`;
+    }
+
+    // ==========================================
+    //  ⚡ REAL-TIME NOTIFICATION MODULE ENGINE
+    // ==========================================
+    function initNotificationSystem() {
+      if ("Notification" in window) {
+        if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+          Notification.requestPermission();
+        }
+      }
+      checkTaskDeadlines();
+      setInterval(checkTaskDeadlines, 30000); 
+    }
+
+    function checkTaskDeadlines() {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const now = new Date();
+      
+      tasks.forEach(task => {
+        if (task.completed || notifiedTasks.includes(task.id || task.title)) return;
+
+        const taskDeadline = new Date(task.deadline);
+        const timeDifferenceInMs = taskDeadline - now;
+        const minutesRemaining = Math.floor(timeDifferenceInMs / 60000);
+
+        if (minutesRemaining >= 0 && minutesRemaining <= 15) {
+          triggerSystemAlert(task, minutesRemaining);
+          notifiedTasks.push(task.id || task.title); 
+        }
+      });
+    }
+
+    function triggerSystemAlert(task, minutesLeft) {
+      const urgentMessage = minutesLeft === 0 
+        ? `Attention! Iska time ho chuka hay.` 
+        : `Yad dehani! Yeh task agly ${minutesLeft} minutes may shuru krna hay.`;
+
+      const notification = new Notification(`TaskFlow Pro: ${task.title}`, {
+        body: urgentMessage,
+        icon: "https://cdn-icons-png.flaticon.com/512/3114/3114812.png", 
+        tag: task.id || task.title,
+        requireInteraction: true 
+      });
+
+      notification.onclick = function() {
+        window.focus(); 
+        this.close();
+      };
+    }
+
+    // Storage Sync Engine (Blink-Free)
+    window.addEventListener('storage', () => {
+      allTasks = JSON.parse(localStorage.getItem('tasks')) || [];
+      tasks = allTasks.filter(t => t.userEmail === activeUserEmail);
+      renderBoardLayout();
+    });
+
+    function logout() {
+      localStorage.removeItem('isLoggedIn');
+      localStorage.removeItem('userEmail');
+      localStorage.removeItem('currentUser');
+      window.location.href = '/';
+    }
+  </script>
+</body>
+</html>
